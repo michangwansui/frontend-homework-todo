@@ -34,7 +34,10 @@ const pickColor = (seed = '') => {
 
 export const useUserStore = defineStore('user', () => {
   const currentUser = ref(read(KEYS.profile, null))
-  const favorites = ref(read(KEYS.favorites, []))
+  const savedFavorites = read(KEYS.favorites, [])
+  const favorites = ref(
+    Array.isArray(savedFavorites) ? savedFavorites.filter((id) => typeof id === 'string') : [],
+  )
   const loading = ref(false)
 
   const isLoggedIn = computed(() => Boolean(currentUser.value))

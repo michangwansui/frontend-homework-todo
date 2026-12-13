@@ -43,7 +43,7 @@ const routes = [
     path: '/profile',
     name: 'profile',
     component: () => import('../views/ProfileView.vue'),
-    meta: { title: '个人中心' },
+    meta: { title: '个人中心', requiresAuth: true },
   },
   {
     path: '/login',

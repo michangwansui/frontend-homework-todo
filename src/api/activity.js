@@ -6,6 +6,7 @@
      GET /api/activities/facets */
 import { activities, categoryMap } from '../mock/activities.js'
 import { joinedCount } from '../services/applications.js'
+import { isHidden, isRemoved } from '../services/activityAdmin.js'
 
 export const MOCK_FAIL_KEY = 'campuslink:mock-fail'
 
@@ -36,8 +37,11 @@ export function resolveStatus(activity, now = Date.now()) {
 
 const withStatus = (a) => {
   const activity = { ...a, joined: joinedCount(a) }
-  return { ...activity, status: resolveStatus(activity) }
+  return { ...activity, status: isHidden(a.id) ? 'offline' : resolveStatus(activity) }
 }
+
+const isVisible = (activity, includeHidden = false) =>
+  !isRemoved(activity.id) && (includeHidden || !isHidden(activity.id))
 
 /* ---------- 关键词：标题 / 摘要 / 标签 / 主办方 / 场地 ---------- */
 function matchKeyword(a, keyword) {
@@ -120,8 +124,9 @@ export async function fetchActivities({
   sort = 'recommend',
   page = 1,
   pageSize = 9,
+  includeHidden = false,
 } = {}) {
-  const all = activities.map(withStatus)
+  const all = activities.map(withStatus).filter((a) => isVisible(a, includeHidden))
 
   const filtered = all.filter(
     (a) =>
@@ -154,6 +159,7 @@ export async function fetchFacets({
 } = {}) {
   const all = activities
     .map(withStatus)
+    .filter((a) => isVisible(a))
     .filter(
       (a) =>
         matchKeyword(a, keyword) &&
@@ -169,7 +175,7 @@ export async function fetchFacets({
 /* ---------- 详情 ---------- */
 export async function fetchActivityById(id) {
   const found = activities.find((a) => a.id === id)
-  if (!found) {
+  if (!found || isRemoved(id)) {
     await wait(180)
     throw new Error('活动不存在或已被主办方删除')
   }
@@ -179,7 +185,7 @@ export async function fetchActivityById(id) {
 /* ---------- 收藏夹：按 id 批量取（对应 GET /api/activities?ids=） ---------- */
 export async function fetchActivitiesByIds(ids = []) {
   const map = new Map(activities.map((a) => [a.id, withStatus(a)]))
-  const list = ids.map((id) => map.get(id)).filter(Boolean)
+  const list = ids.map((id) => map.get(id)).filter((a) => a && !isRemoved(a.id))
   return request({ list })
 }
 
@@ -190,7 +196,7 @@ export async function fetchActivitiesByIds(ids = []) {
   const current = activities.find((a) => a.id === id)
   if (!current) return request({ list: [] })
   const list = activities
-    .filter((a) => a.id !== id)
+    .filter((a) => a.id !== id && isVisible(a))
     .map(withStatus)
     .map((a) => ({
       ...a,
@@ -203,7 +209,7 @@ export async function fetchActivitiesByIds(ids = []) {
 
 /* ---------- 首页：推荐区域 + 即将截止 + 平台数据 ---------- */
 export async function fetchHomeData() {
-  const all = activities.map(withStatus)
+  const all = activities.map(withStatus).filter((a) => isVisible(a))
   const recommend = [...all]
     .filter((a) => a.status !== 'ended')
     .sort(SORTERS.recommend)

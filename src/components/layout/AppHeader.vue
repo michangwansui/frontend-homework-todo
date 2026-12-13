@@ -382,16 +382,10 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
     display: none;
   }
   .nav {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .nav::-webkit-scrollbar {
     display: none;
   }
-  .nav-link {
-    padding: 7px 9px;
-    font-size: var(--fs-13);
-    white-space: nowrap;
+  .actions {
+    margin-left: auto;
   }
   .user-name {
     display: none;

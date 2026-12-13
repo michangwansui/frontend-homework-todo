@@ -46,6 +46,7 @@ const initial = computed(() => props.activity.organizer.name.slice(0, 1))
 /** 名额剩余 ≤3 时提示还差几人，否则显示已报名/总名额 */
 const slotText = computed(() => {
   const { joined, capacity, status } = props.activity
+  if (status === 'offline') return '已下架'
   if (status === 'ended') return '已结束'
   if (status === 'closed') return '报名已截止'
   const left = capacity - joined
