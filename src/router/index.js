@@ -4,6 +4,12 @@ import { useUserStore } from '@/stores/user'
 const routes = [
   {
     path: '/',
+    name: 'entry',
+    component: () => import('../views/EntryView.vue'),
+    meta: { title: '欢迎' },
+  },
+  {
+    path: '/home',
     name: 'home',
     component: () => import('../views/HomeView.vue'),
     meta: { title: '首页' },
