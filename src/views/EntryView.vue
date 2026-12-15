@@ -1,12 +1,10 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
-
-const router = useRouter()
 const canvasRef = ref(null)
 const stageRef = ref(null)
 const shown = ref(false)
 const reduced = ref(false)
+const emit = defineEmits(['enter'])
 
 let raf = 0
 let t0 = 0
@@ -216,7 +214,7 @@ function draw(now) {
 }
 
 function enter() {
-  router.push({ name: 'home' })
+  emit('enter')
 }
 
 function onPointer(e) {
