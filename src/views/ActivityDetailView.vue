@@ -37,20 +37,20 @@ const application = computed(() =>
   state.value.activity ? user.applicationOf(state.value.activity.id) : null,
 )
 
-/** 按活动类型生成一句发起人说明，避免详情页只有字段没有上下文 */
+/** 发起人常说的几句话，按活动类型给个参考 */
 const NOTES = {
-  competition: '进度已经对过一轮了，你来了直接上手，不用从头讲。',
-  study: '不许放鸽子，来不了提前说一声就行。',
-  sports: '水平差不多就能打，别紧张，主要是凑个固定局。',
-  volunteer: '活不重，就是需要人盯场，忙完一起去吃饭。',
-  lecture: '不用报名也能来，但占座要趁早。',
-  club: '第一次来不用带东西，人到就行。',
-  outdoor: '路上会等最后一个人，不拉速度。',
-  art: '可以带朋友一起来，记得提前领票。',
+  competition: '队伍基本齐了，就差个写代码的，来了直接一起打。',
+  study: '主要是互相看着点进度，来不了提前说一声就行。',
+  sports: '水平差不多就能打，人凑齐了最重要。',
+  volunteer: '活儿不重，就是需要人搭把手，结束了请大家吃饭。',
+  lecture: '感兴趣就来听，位置不多，早点到。',
+  club: '空手来就行，第一次见面不用带什么。',
+  outdoor: '路上会等走得慢的，不用担心跟不上。',
+  art: '可以带朋友一起来，提前跟我说一声好留票。',
 }
 const organizerNote = computed(() => {
   const a = state.value.activity
-  return a ? NOTES[a.category] : ''
+  return a ? NOTES[a.category] || '' : ''
 })
 const canApply = computed(() => {
   const a = state.value.activity
@@ -214,13 +214,12 @@ watch(
               </div>
             </section>
 
-            <section class="block quote-block">
+            <section v-if="organizerNote" class="block">
               <h2 class="block-title">发起人说</h2>
               <blockquote class="quote">
-                <p>「{{ organizerNote }}」</p>
+                <p>{{ organizerNote }}</p>
                 <footer>
-                  —— {{ state.activity.organizer.name }} ·
-                  {{ state.activity.organizer.college }}
+                  {{ state.activity.organizer.name }} · {{ state.activity.organizer.college }}
                 </footer>
               </blockquote>
             </section>
@@ -251,7 +250,7 @@ watch(
                   {{ r }}
                 </li>
               </ul>
-              <p class="req-note">都符合再点申请。有一条拿不准，可以在申请备注里先问一句。</p>
+              <p class="req-note">有不太确定的，可以在申请备注里说明。</p>
             </section>
 
             <section class="block">
@@ -560,19 +559,18 @@ watch(
 }
 .quote {
   margin: var(--sp-4) 0 0;
-  padding: 14px 16px;
+  padding: 16px 18px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--brand-100);
-  border-radius: 0 var(--r-md) var(--r-md) 0;
+  border-radius: var(--r-md);
 }
 .quote p {
-  font-size: var(--fs-14);
+  font-size: var(--fs-15);
   line-height: 1.8;
-  color: var(--ink-700);
+  color: var(--ink-800);
 }
 .quote footer {
-  margin-top: 6px;
+  margin-top: 8px;
   font-size: var(--fs-12);
   color: var(--ink-400);
 }

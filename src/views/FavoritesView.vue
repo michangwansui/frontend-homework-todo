@@ -45,9 +45,7 @@ onMounted(load)
         <span class="empty-emoji">🗂️</span>
         <h3>还没有收藏任何活动</h3>
         <p>在活动卡片或详情页点一下右上角的心形，就能存到这里。</p>
-        <RouterLink class="btn btn--primary" :to="{ name: 'activities' }"
-          >去找找感兴趣的活动</RouterLink
-        >
+        <RouterLink class="btn btn--primary" :to="{ name: 'activities' }">去活动广场</RouterLink>
       </div>
     </div>
   </div>

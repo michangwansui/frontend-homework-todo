@@ -5,9 +5,9 @@ defineProps({
 })
 
 const POINTS = [
-  { emoji: '🔎', text: '按类型、时间、校区筛选活动' },
-  { emoji: '🤝', text: '看详情后申请加入，等发起者审核' },
-  { emoji: '⭐', text: '收藏活动，随时回来看报名进度' },
+  '按类型、时间、校区筛选活动',
+  '在详情页申请加入，等发起者审核',
+  '收藏活动，随时回来看报名进度',
 ]
 </script>
 
@@ -22,14 +22,13 @@ const POINTS = [
         </RouterLink>
 
         <div class="brand-copy">
-          <h2>校园活动<br />一处找齐</h2>
-          <p>活动信息、报名进度、截止时间放在同一页上，不用再挨个群翻聊天记录。</p>
+          <h2>校园活动<br />都在这里</h2>
+          <p>按类型、校区、时间找活动，申请、审核和收藏进度也在这里看。</p>
         </div>
 
         <ul class="brand-points">
-          <li v-for="p in POINTS" :key="p.text">
-            <span>{{ p.emoji }}</span>
-            {{ p.text }}
+          <li v-for="p in POINTS" :key="p">
+            {{ p }}
           </li>
         </ul>
 
@@ -76,7 +75,7 @@ const POINTS = [
   flex-direction: column;
   padding: var(--sp-8);
   color: #fff;
-  background: #24376e;
+  background: var(--brand-700);
   overflow: hidden;
 }
 .brand {
@@ -135,14 +134,12 @@ const POINTS = [
   font-size: var(--fs-13);
   color: rgba(255, 255, 255, 0.86);
 }
-.brand-points span {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.14);
-  font-size: 13px;
+.brand-points li::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
   flex: none;
 }
 .brand-note {

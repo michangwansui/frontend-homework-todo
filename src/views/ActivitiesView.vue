@@ -67,7 +67,7 @@ const activeChips = computed(() => {
 const emptyDesc = computed(() => {
   if (!activeChips.value.length) return '换个关键词，或减少一两个筛选条件再试。'
   const names = activeChips.value.map((chip) => chip.label).join(' · ')
-  return `当前条件：${names}。去掉其中一两个再试试。`
+  return `当前筛选：${names}，可以去掉一两个再试。`
 })
 
 function changePage(page) {
@@ -106,7 +106,7 @@ function removeChip(chip) {
 function resetAll() {
   keyword.value = ''
   store.resetFilters()
-  toast('条件都清掉了')
+  toast('已清空筛选条件')
 }
 
 function toggleFailMock() {
@@ -166,7 +166,6 @@ onMounted(applyRouteQuery)
         <div class="head-row">
           <div>
             <h1 class="plaza-title">活动广场</h1>
-            <p class="plaza-sub">可以叠加，选完立刻出结果</p>
           </div>
           <label v-if="isDev" class="dev-toggle" title="演示「请求失败」状态用">
             <input v-model="failMock" type="checkbox" @change="toggleFailMock" />

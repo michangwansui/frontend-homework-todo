@@ -263,7 +263,7 @@ onBeforeUnmount(() => {
       <div class="content" :class="{ 'content--in': shown }">
         <h1 class="wordmark">同路</h1>
         <p class="latin">CampusLink</p>
-        <p class="lede">散在几十个群里的组队信息，在这里聚成一个圈子</p>
+        <p class="lede">南开校园的活动、组队和搭子</p>
         <button class="cta" type="button" @click="enter">
           点击进入校园搭子系统
           <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
@@ -279,15 +279,6 @@ onBeforeUnmount(() => {
         </button>
       </div>
     </div>
-
-    <div class="topline">
-      <span>NANKAI UNIVERSITY</span>
-      <span>2026 AUTUMN</span>
-    </div>
-    <div class="bottom">
-      <span>前端开发实训 · 2026 秋</span>
-      <span>把散落的人聚起来</span>
-    </div>
   </main>
 </template>
 
@@ -301,10 +292,7 @@ onBeforeUnmount(() => {
 .bg {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(55% 45% at 68% 24%, rgba(214, 196, 255, 0.32), transparent 70%),
-    radial-gradient(45% 40% at 22% 80%, rgba(255, 226, 190, 0.3), transparent 72%),
-    linear-gradient(180deg, #fdfbff 0%, #f9f5ef 100%);
+  background: var(--bg);
 }
 
 .stage {
@@ -352,16 +340,15 @@ onBeforeUnmount(() => {
   transition-delay: 0.1s;
 }
 .latin {
-  margin-top: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.5em;
+  margin-top: 10px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
   color: var(--brand-600);
 }
 .lede {
   margin-top: 18px;
-  font-size: 13px;
-  letter-spacing: 0.04em;
+  font-size: 14px;
+  line-height: 1.8;
   color: var(--ink-500);
 }
 .cta {
@@ -399,35 +386,9 @@ onBeforeUnmount(() => {
   transform: translateX(3px);
 }
 
-.topline,
-.bottom {
-  position: absolute;
-  z-index: 3;
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.28em;
-  color: var(--ink-300);
-}
-.topline {
-  top: 26px;
-  right: 30px;
-  left: 30px;
-}
-.bottom {
-  right: 30px;
-  bottom: 24px;
-  left: 30px;
-}
-
 @media (max-width: 720px) {
-  .bottom span:last-child,
-  .topline span:last-child {
-    display: none;
-  }
   .lede {
-    font-size: 12px;
+    font-size: 13px;
   }
 }
 </style>

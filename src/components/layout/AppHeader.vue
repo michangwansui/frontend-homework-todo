@@ -226,8 +226,6 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 }
 .brand-text small {
   font-size: var(--fs-11);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--ink-400);
 }
 .nav {

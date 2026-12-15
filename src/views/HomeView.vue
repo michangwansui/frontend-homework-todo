@@ -58,25 +58,12 @@ onMounted(load)
 <template>
   <div class="home">
     <section class="home-hero">
-      <div class="hero-bg" aria-hidden="true">
-        <span class="blob blob--1" />
-        <span class="blob blob--2" />
-      </div>
-
       <div class="container hero-grid">
         <div class="hero-copy">
-          <span class="hero-badge">
-            <i class="badge-dot" />
-            南开大学 · 校园活动组队与搭子平台
-          </span>
-
-          <h1 class="hero-title">
-            在校园里，<br />
-            找到<span class="hl">同路</span>的人
-          </h1>
+          <h1 class="hero-title">找活动，也找搭子</h1>
 
           <p class="hero-sub">
-            竞赛队友、学习搭子、周末球局、志愿活动——把散落在各个群里的信息收到一处，找人不翻聊天记录。
+            南开园里的竞赛、学习、球局和志愿活动。按类型、校区和时间筛选，看到合适的直接报名。
           </p>
 
           <div class="hero-search">
@@ -104,25 +91,23 @@ onMounted(load)
           <dl v-if="!state.loading" class="hero-stats">
             <div>
               <dt>{{ state.stats.activities }}</dt>
-              <dd>平台活动</dd>
+              <dd>个活动</dd>
             </div>
             <div>
               <dt>{{ state.stats.joined }}</dt>
-              <dd>已报名人次</dd>
+              <dd>人已报名</dd>
             </div>
             <div>
               <dt>{{ state.stats.campuses }}</dt>
-              <dd>覆盖场景</dd>
+              <dd>个校区</dd>
             </div>
           </dl>
         </div>
 
         <div v-if="state.recommend.length" class="hero-visual" aria-hidden="true">
-          <span class="visual-back" />
           <div class="visual-main">
             <ActivityCard :activity="state.recommend[0]" compact cover />
           </div>
-          <span class="visual-tag">平台已有 {{ state.stats.activities }} 场活动</span>
         </div>
       </div>
     </section>
@@ -130,8 +115,7 @@ onMounted(load)
     <section class="container section">
       <div class="section-head">
         <div>
-          <h2 class="section-title">按类型逛逛</h2>
-          <p class="section-sub">八类场景，覆盖你大部分校园需求</p>
+          <h2 class="section-title">按类型找</h2>
         </div>
         <RouterLink class="more" :to="{ name: 'activities' }">全部活动 ›</RouterLink>
       </div>
@@ -157,8 +141,7 @@ onMounted(load)
     <section class="container section">
       <div class="section-head">
         <div>
-          <h2 class="section-title">为你推荐</h2>
-          <p class="section-sub">按热度、报名进度和时间挑的</p>
+          <h2 class="section-title">推荐活动</h2>
         </div>
         <RouterLink class="more" :to="{ name: 'activities', query: { sort: 'recommend' } }">
           更多推荐 ›
@@ -176,7 +159,6 @@ onMounted(load)
       <div class="section-head">
         <div>
           <h2 class="section-title">即将截止</h2>
-          <p class="section-sub">按报名截止时间排的</p>
         </div>
         <RouterLink class="more" :to="{ name: 'activities', query: { sort: 'deadline' } }">
           按截止时间看 ›
@@ -210,67 +192,18 @@ onMounted(load)
   border-bottom: 1px solid var(--line);
   overflow: hidden;
 }
-.hero-bg {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(46px);
-  opacity: 0.5;
-}
-.blob--1 {
-  width: 360px;
-  height: 360px;
-  right: 6%;
-  top: -150px;
-  background: var(--accent-100);
-}
-.blob--2 {
-  width: 280px;
-  height: 280px;
-  right: 26%;
-  top: 30px;
-  background: var(--brand-100);
-}
 .hero-grid {
-  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
   gap: 48px;
   align-items: center;
 }
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 5px 12px 5px 9px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  font-size: var(--fs-12);
-  color: var(--ink-500);
-  box-shadow: var(--shadow-xs);
-}
-.badge-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ok-500);
-}
 .hero-title {
-  margin-top: 18px;
   font-family: var(--font-display);
-  font-size: 46px;
-  font-weight: 800;
-  line-height: 1.28;
-  letter-spacing: -0.01em;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.3;
   color: var(--ink-900);
-}
-.hl {
-  color: var(--brand-600);
 }
 .hero-sub {
   margin-top: 14px;
@@ -324,36 +257,16 @@ onMounted(load)
   color: var(--ink-400);
 }
 
-/* 右侧：活动卡 + 底层色块 */
+/* 右侧：单张主推卡 */
 .hero-visual {
   position: relative;
-  padding: 10px 0 34px;
-}
-.visual-back {
-  position: absolute;
-  inset: 26px 6px 8px 20px;
-  border-radius: var(--r-xl);
-  background: var(--surface-2);
-  transform: rotate(-3.2deg);
+  padding: 6px 0;
 }
 .visual-main {
-  position: relative;
-  border-radius: var(--r-xl);
+  border-radius: var(--r-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow-md);
   background: var(--surface);
-}
-.visual-tag {
-  position: absolute;
-  left: 50%;
-  bottom: -16px;
-  transform: translateX(-50%);
-  padding: 6px 14px;
-  border-radius: var(--r-pill);
-  background: var(--ink-900);
-  color: var(--surface);
-  font-size: var(--fs-11);
-  white-space: nowrap;
 }
 
 /* 分类 */

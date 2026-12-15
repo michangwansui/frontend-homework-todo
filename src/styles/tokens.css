@@ -1,6 +1,5 @@
 /* ============================================================
    design tokens —— 全站颜色、字号、间距、圆角、阴影的唯一来源
-   方向：纸感底色 + 深绿主色 + 陶土色点缀，标题用衬线体
    ============================================================ */
 :root {
   color-scheme: light;
@@ -29,20 +28,20 @@
   --danger-500: #e04b3a;
 
   /* 中性色：带一点暖调，避免纯灰的“屏幕味” */
-  --ink-900: #241f33;
-  --ink-800: #2f2941;
-  --ink-700: #4a4259;
-  --ink-500: #6e667e;
-  --ink-400: #8a8298;
-  --ink-300: #aba3b8;
-  --line: #e8e0f2;
-  --line-strong: #d8c9ea;
+  --ink-900: #1f1f1f;
+  --ink-800: #2e2e2e;
+  --ink-700: #4a4a4a;
+  --ink-500: #6b6b6b;
+  --ink-400: #8a8a8a;
+  --ink-300: #b0b0b0;
+  --line: #e6e4df;
+  --line-strong: #d2cec6;
   --surface: #ffffff;
-  --surface-2: #f4effa;
-  --bg: #faf7fd;
-  --header-bg: rgba(255, 253, 249, 0.92);
-  --skeleton-bg: #ede6da;
-  --skeleton-shine: rgba(255, 253, 249, 0.7);
+  --surface-2: #f3f2ef;
+  --bg: #f7f6f3;
+  --header-bg: rgba(255, 255, 255, 0.94);
+  --skeleton-bg: #e9e7e2;
+  --skeleton-shine: rgba(255, 255, 255, 0.65);
 
   /* 字号 */
   --fs-11: 11px;
@@ -70,16 +69,16 @@
   --sp-16: 64px;
 
   /* 圆角 / 阴影：卡片靠柔和投影分层，不靠描边 */
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 16px;
-  --r-xl: 20px;
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 12px;
+  --r-xl: 16px;
   --r-pill: 999px;
   --shadow-xs: 0 1px 2px rgba(60, 48, 32, 0.04);
-  --shadow-sm: 0 3px 10px -6px rgba(60, 48, 32, 0.18);
-  --shadow-md: 0 14px 30px -18px rgba(60, 48, 32, 0.3);
-  --shadow-lg: 0 24px 48px -26px rgba(60, 48, 32, 0.34);
-  --shadow-brand: 0 4px 14px -6px rgba(26, 90, 65, 0.4);
+  --shadow-sm: 0 2px 6px -4px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 8px 18px -12px rgba(0, 0, 0, 0.16);
+  --shadow-lg: 0 14px 30px -20px rgba(0, 0, 0, 0.18);
+  --shadow-brand: 0 3px 10px -5px rgba(107, 78, 155, 0.35);
 
   --maxw: 1180px;
   --header-h: 68px;
@@ -119,19 +118,19 @@
   --danger-50: #33201d;
   --danger-500: #e0857b;
 
-  --ink-900: #f5f1e9;
-  --ink-800: #e4ded2;
-  --ink-700: #c8c2b2;
-  --ink-500: #a49e90;
-  --ink-400: #8e8879;
-  --ink-300: #6d675c;
-  --line: #2c2735;
-  --line-strong: #3a3731;
-  --surface: #191815;
-  --surface-2: #211f1b;
-  --bg: #121110;
-  --header-bg: rgba(25, 24, 21, 0.92);
-  --skeleton-bg: #262420;
+  --ink-900: #f0f0f0;
+  --ink-800: #dcdcdc;
+  --ink-700: #c2c2c2;
+  --ink-500: #9e9e9e;
+  --ink-400: #8a8a8a;
+  --ink-300: #6b6b6b;
+  --line: #2e2e2c;
+  --line-strong: #3d3d3a;
+  --surface: #1a1a19;
+  --surface-2: #232322;
+  --bg: #121212;
+  --header-bg: rgba(24, 24, 23, 0.94);
+  --skeleton-bg: #262625;
   --skeleton-shine: rgba(255, 255, 255, 0.05);
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
