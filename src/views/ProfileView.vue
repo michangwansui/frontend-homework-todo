@@ -11,6 +11,11 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import ListSkeleton from '@/components/common/ListSkeleton.vue'
 import { fetchActivities, resolveStatus } from '@/api/activity'
+import {
+  cancelActivity as cancelMyActivity,
+  findMyActivity,
+  removeActivity as removeMyActivity,
+} from '@/api/myActivities'
 import { joinedCount } from '@/services/applications'
 import { hideActivity, isHidden, removeActivity, restoreActivity } from '@/services/activityAdmin'
 import { useUserStore } from '@/stores/user'
@@ -92,6 +97,10 @@ function liveStatus(activity) {
   return resolveStatus({ ...activity, joined: joinedCount(activity) })
 }
 
+function isLocalActivity(id) {
+  return Boolean(findMyActivity(id))
+}
+
 function askConfirm(options) {
   confirmState.value = options
 }
@@ -115,6 +124,19 @@ function openCancel(application) {
     confirmText: '确认撤回',
     success: '已撤回申请',
     action: () => applications.cancel(application.id),
+  })
+}
+
+function openCancelActivity(activity) {
+  askConfirm({
+    title: '取消活动',
+    message: `取消「${activity.title}」后，活动仍会显示“已取消”，但不能再接受申请。`,
+    confirmText: '取消活动',
+    success: '活动已取消',
+    action: async () => {
+      await cancelMyActivity(activity.id)
+      await load()
+    },
   })
 }
 
@@ -152,7 +174,11 @@ function openRemove(activity) {
     danger: true,
     success: '活动已删除',
     action: async () => {
-      removeActivity(activity.id)
+      if (findMyActivity(activity.id)) {
+        await removeMyActivity(activity.id)
+      } else {
+        removeActivity(activity.id)
+      }
       await load()
     },
   })
@@ -225,6 +251,21 @@ watch(
                   {{ pendingByActivity[item.id] }} 条待审核
                 </span>
                 <RouterLink
+                  v-if="isLocalActivity(item.id) && item.status !== 'cancelled'"
+                  class="btn btn--ghost btn--sm"
+                  :to="{ name: 'activity-edit', params: { id: item.id } }"
+                >
+                  编辑
+                </RouterLink>
+                <button
+                  v-if="isLocalActivity(item.id) && item.status !== 'cancelled'"
+                  class="btn btn--ghost btn--sm"
+                  type="button"
+                  @click="openCancelActivity(item)"
+                >
+                  取消活动
+                </button>
+                <RouterLink
                   v-if="pendingByActivity[item.id]"
                   class="btn btn--ghost btn--sm"
                   :to="{ name: 'application-review', params: { id: item.id } }"
@@ -247,7 +288,7 @@ watch(
                   重新上架
                 </button>
                 <button
-                  v-else
+                  v-else-if="!isLocalActivity(item.id)"
                   class="btn btn--ghost btn--sm"
                   type="button"
                   @click="openOffline(item)"
