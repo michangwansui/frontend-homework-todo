@@ -55,6 +55,10 @@ const left = computed(() => (props.deadline ? countdown(props.deadline) : null))
   color: var(--ink-500);
   background: color-mix(in srgb, var(--ink-500) 10%, var(--surface));
 }
+.badge--danger {
+  color: var(--danger-500);
+  background: color-mix(in srgb, var(--danger-500) 14%, var(--surface));
+}
 .badge--lg {
   padding: 6px 12px;
   font-size: var(--fs-12);
