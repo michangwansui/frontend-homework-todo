@@ -7,25 +7,19 @@
 import { activities, categoryMap } from '../mock/activities.js'
 import { joinedCount } from '../services/applications.js'
 import { isHidden, isRemoved } from '../services/activityAdmin.js'
+import { request } from './mockConfig'
 
-export const MOCK_FAIL_KEY = 'campuslink:mock-fail'
+/* 延迟与失败开关统一放在 mockConfig.js：发布、编辑接口共用同一个开关 */
+export { MOCK_FAIL_KEY } from './mockConfig'
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-/** 模拟网络延迟；演示「请求失败状态」时可在控制台执行
- *  localStorage.setItem('campuslink:mock-fail','1') */
-async function request(payload) {
-  await wait(200 + Math.random() * 220)
-  if (localStorage.getItem(MOCK_FAIL_KEY) === '1') {
-    throw new Error('网络连接超时，请稍后重试')
-  }
-  return payload
-}
 
 /* ---------- 状态派生：不写死在数据里，由时间与名额实时计算 ---------- */
 const HOUR = 3600000
 
 export function resolveStatus(activity, now = Date.now()) {
+  // 发起者主动取消优先级最高：取消后即使还没到截止时间，也不再接受申请
+  if (activity.cancelledAt) return 'cancelled'
   const end = new Date(activity.endTime).getTime()
   const deadline = new Date(activity.deadline).getTime()
   if (end < now) return 'ended'

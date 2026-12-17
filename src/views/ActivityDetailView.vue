@@ -7,6 +7,7 @@ import StatusBadge from '@/components/activity/StatusBadge.vue'
 import BaseModal from '@/components/common/BaseModal.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import { fetchActivityById, fetchRelated } from '@/api/activity'
+import { cancelActivity } from '@/api/myActivities'
 import { campusMap, categoryMap } from '@/mock/activities'
 import { countdown, formatRange, monthDay, percent } from '@/utils/format'
 import { useUserStore } from '@/stores/user'
@@ -40,6 +41,15 @@ const isFav = computed(() =>
 const application = computed(() =>
   state.value.activity ? applications.applicationOf(state.value.activity.id) : null,
 )
+
+/** 发起者本人：详情页多出「编辑活动 / 取消活动」入口 */
+const isOwner = computed(() => {
+  const a = state.value.activity
+  if (!a || !user.isLoggedIn) return false
+  return (a.ownerId || a.organizer?.id) === user.currentUser?.id
+})
+const cancelOpen = ref(false)
+const cancelling = ref(false)
 
 /** 按活动类型生成一句发起人说明，避免详情页只有字段没有上下文 */
 const NOTES = {
@@ -128,6 +138,22 @@ function cancelApply() {
   }
 }
 
+/** 发起者取消活动：取消后详情页变成「已取消」，申请入口关闭 */
+async function confirmCancel() {
+  cancelling.value = true
+  try {
+    const id = state.value.activity.id
+    await cancelActivity(id)
+    state.value.activity = await fetchActivityById(id)
+    cancelOpen.value = false
+    toast('活动已取消，报名入口已经关闭', 'info')
+  } catch (e) {
+    toast(e.message || '取消失败，请稍后重试', 'error')
+  } finally {
+    cancelling.value = false
+  }
+}
+
 watch(
   () => route.params.id,
   (id) => {
@@ -163,10 +189,21 @@ watch(
       </div>
 
       <template v-else-if="state.activity">
+        <p v-if="state.activity.status === 'cancelled'" class="cancel-banner" role="status">
+          <strong>这个活动已被发起者取消</strong>
+          <span>不再接受新的申请，已经提交的申请以发起者的回复为准。</span>
+        </p>
+
         <div class="layout">
           <!-- 左栏 -->
           <div class="main">
             <header class="title-block">
+              <img
+                v-if="state.activity.cover"
+                class="detail-cover"
+                :src="state.activity.cover"
+                alt="活动封面"
+              />
               <div class="kind">
                 <span class="kind-emoji">{{ cat.emoji }}</span>
                 {{ cat.label }}
@@ -189,6 +226,23 @@ watch(
                   {{ monthDay(state.activity.createdAt) }} · {{ state.activity.views }} 次浏览
                 </span>
               </p>
+
+              <div v-if="isOwner && !state.activity.cancelledAt" class="owner-bar">
+                <span class="owner-tag">你是发起者</span>
+                <RouterLink
+                  class="btn btn--ghost btn--sm"
+                  :to="{ name: 'activity-edit', params: { id: state.activity.id } }"
+                >
+                  编辑活动
+                </RouterLink>
+                <button
+                  class="btn btn--ghost btn--sm owner-cancel"
+                  type="button"
+                  @click="cancelOpen = true"
+                >
+                  取消活动
+                </button>
+              </div>
             </header>
 
             <section class="info-card">
@@ -351,7 +405,9 @@ watch(
                         ? '名额已满'
                         : state.activity.status === 'closed'
                           ? '报名已截止'
-                          : '活动已结束'
+                          : state.activity.status === 'cancelled'
+                            ? '活动已取消'
+                            : '活动已结束'
                   }}
                 </button>
               </template>
@@ -432,6 +488,18 @@ watch(
         <button class="btn btn--ghost" type="button" @click="applyOpen = false">取消</button>
         <button class="btn btn--primary" type="button" :disabled="submitting" @click="submitApply">
           {{ submitting ? '提交中…' : '确认申请' }}
+        </button>
+      </template>
+    </BaseModal>
+
+    <BaseModal v-model="cancelOpen" title="取消这个活动？" width="440px">
+      <p class="cancel-text">
+        取消后活动仍保留在「我的发布」里，但报名入口会关闭，详情页显示「已取消」。其他同学将无法再提交申请。
+      </p>
+      <template #footer>
+        <button class="btn btn--ghost" type="button" @click="cancelOpen = false">再想想</button>
+        <button class="btn btn--primary" type="button" :disabled="cancelling" @click="confirmCancel">
+          {{ cancelling ? '处理中…' : '确认取消' }}
         </button>
       </template>
     </BaseModal>
@@ -848,6 +916,61 @@ watch(
 .modal-hint {
   font-size: var(--fs-11);
   color: var(--ink-400);
+}
+.detail-cover {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  margin-bottom: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+.cancel-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: var(--sp-5);
+  padding: 12px var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--danger-50);
+  border: 1px solid color-mix(in srgb, var(--danger-500) 26%, transparent);
+  font-size: var(--fs-12);
+  color: var(--danger-500);
+}
+.cancel-banner strong {
+  font-size: var(--fs-13);
+}
+.cancel-banner span {
+  color: var(--ink-500);
+}
+.owner-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+  padding: 10px var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px dashed var(--line-strong);
+}
+.owner-tag {
+  font-size: var(--fs-11);
+  font-weight: 600;
+  color: var(--brand-600);
+}
+.owner-cancel {
+  color: var(--danger-500);
+}
+.owner-cancel:hover {
+  border-color: var(--danger-500);
+  background: var(--danger-50);
+  color: var(--danger-500);
+}
+.cancel-text {
+  font-size: var(--fs-13);
+  line-height: 1.8;
+  color: var(--ink-500);
 }
 @media (max-width: 1024px) {
   .layout,
