@@ -65,7 +65,7 @@ onMounted(load)
       >
         <template #extra>
           <RouterLink class="btn btn--primary" :to="{ name: 'activities' }">
-            去找找感兴趣的活动
+            去活动广场
           </RouterLink>
         </template>
       </EmptyState>
@@ -121,5 +121,14 @@ onMounted(load)
   .title {
     font-size: var(--fs-22);
   }
+}
+
+/* ---------- 荧光笔标题 ---------- */
+.title {
+  display: inline-block;
+  padding: 0 6px;
+  margin-left: -6px;
+  background: linear-gradient(180deg, transparent 58%, var(--marker) 58%);
+  border-radius: 6px;
 }
 </style>
