@@ -93,4 +93,13 @@ onMounted(load)
   color: var(--ink-400);
   margin-bottom: var(--sp-4);
 }
+
+/* ---------- 荧光笔标题 ---------- */
+.title {
+  display: inline-block;
+  padding: 0 6px;
+  margin-left: -6px;
+  background: linear-gradient(180deg, transparent 58%, var(--marker) 58%);
+  border-radius: 6px;
+}
 </style>

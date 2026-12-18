@@ -187,4 +187,11 @@ const POINTS = [
     padding: var(--sp-6);
   }
 }
+
+/* ---------- 贴纸风：紫色面板加点阵、标志转一点 ---------- */
+.brand-panel {
+  background-color: var(--brand-700);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1.2px, transparent 1.3px);
+  background-size: 20px 20px;
+}
 </style>

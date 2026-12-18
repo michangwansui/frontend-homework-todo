@@ -408,4 +408,13 @@ onMounted(applyRouteQuery)
     display: none;
   }
 }
+
+/* ---------- 荧光笔标题 ---------- */
+.plaza-title {
+  display: inline-block;
+  padding: 0 6px;
+  margin-left: -6px;
+  background: linear-gradient(180deg, transparent 58%, var(--marker) 58%);
+  border-radius: 6px;
+}
 </style>

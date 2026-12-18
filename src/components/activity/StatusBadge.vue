@@ -64,4 +64,9 @@ const left = computed(() => (props.deadline ? countdown(props.deadline) : null))
   font-weight: 500;
   opacity: 0.85;
 }
+
+.badge {
+  border: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+  box-shadow: var(--shadow-xs);
+}
 </style>

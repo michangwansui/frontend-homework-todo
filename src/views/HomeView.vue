@@ -60,7 +60,7 @@ onMounted(load)
     <section class="home-hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <h1 class="hero-title">找活动，也找搭子</h1>
+          <h1 class="hero-title">找活动，<span class="hl">也找搭子</span></h1>
 
           <p class="hero-sub">
             南开园里的竞赛、学习、球局和志愿活动。按类型、校区和时间筛选，看到合适的直接报名。
@@ -126,9 +126,10 @@ onMounted(load)
           :key="c.id"
           class="cat"
           type="button"
+          :style="{ background: tintOf(c.from) }"
           @click="goPlaza({ cat: c.id })"
         >
-          <span class="cat-icon" :style="{ background: tintOf(c.from) }">{{ c.emoji }}</span>
+          <span class="cat-icon" :style="{ background: tintOf(c.to) }">{{ c.emoji }}</span>
           <span class="cat-text">
             <strong>{{ c.label }}</strong>
             <small>{{ counts[c.id] || 0 }} 个活动</small>
@@ -406,5 +407,71 @@ onMounted(load)
   .closing {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- 活泼化：荧光笔标题、贴纸热门词、彩色分类块 ---------- */
+.hl {
+  display: inline-block;
+  padding: 0 8px;
+  margin: 0 -3px;
+  background: linear-gradient(180deg, transparent 52%, var(--marker) 52%);
+  border-radius: 8px;
+}
+.home-hero {
+  background: transparent;
+  border-bottom: 1px dashed var(--line-strong);
+}
+.hero-hot {
+  gap: 8px;
+  margin-top: 14px;
+}
+.hot-word {
+  padding: 3px 12px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-xs);
+  transition:
+    transform 0.18s var(--ease),
+    background 0.18s var(--ease),
+    color 0.18s var(--ease);
+}
+.hot-word:hover {
+  background: var(--brand-50);
+  color: var(--brand-700);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.hero-stats dt {
+  font-size: 30px;
+}
+.hero-stats div:nth-child(1) dt {
+  color: var(--brand-600);
+}
+.hero-stats div:nth-child(2) dt {
+  color: var(--accent-600);
+}
+.hero-stats div:nth-child(3) dt {
+  color: var(--ok-500);
+}
+.cat {
+  border: 1px solid transparent;
+  box-shadow: var(--shadow-xs);
+}
+.cat:hover {
+  border-color: transparent;
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-sm);
+}
+.cat-icon {
+  background: rgba(255, 255, 255, 0.72);
+  transition: transform 0.2s var(--ease);
+}
+.cat:hover .cat-icon {
+  transform: scale(1.08);
+}
+.more {
+  color: var(--brand-600);
+  font-weight: 500;
 }
 </style>

@@ -28,19 +28,19 @@
   --danger-500: #e04b3a;
 
   /* 中性色：带一点暖调，避免纯灰的“屏幕味” */
-  --ink-900: #1f1f1f;
-  --ink-800: #2e2e2e;
-  --ink-700: #4a4a4a;
-  --ink-500: #6b6b6b;
-  --ink-400: #8a8a8a;
-  --ink-300: #b0b0b0;
-  --line: #e6e4df;
-  --line-strong: #d2cec6;
-  --surface: #ffffff;
-  --surface-2: #f3f2ef;
-  --bg: #f7f6f3;
-  --header-bg: rgba(255, 255, 255, 0.94);
-  --skeleton-bg: #e9e7e2;
+  --ink-900: #2a231b;
+  --ink-800: #3a3128;
+  --ink-700: #4f4437;
+  --ink-500: #6d6152;
+  --ink-400: #8b7e6c;
+  --ink-300: #b1a390;
+  --line: #ecdfc9;
+  --line-strong: #dccab0;
+  --surface: #fffdf8;
+  --surface-2: #f7efe0;
+  --bg: #fbf5e9;
+  --header-bg: rgba(255, 251, 242, 0.92);
+  --skeleton-bg: #f0e6d2;
   --skeleton-shine: rgba(255, 255, 255, 0.65);
 
   /* 字号 */
@@ -69,16 +69,19 @@
   --sp-16: 64px;
 
   /* 圆角 / 阴影：卡片靠柔和投影分层，不靠描边 */
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 12px;
-  --r-xl: 16px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
   --r-pill: 999px;
-  --shadow-xs: 0 1px 2px rgba(60, 48, 32, 0.04);
-  --shadow-sm: 0 2px 6px -4px rgba(0, 0, 0, 0.1);
-  --shadow-md: 0 8px 18px -12px rgba(0, 0, 0, 0.16);
-  --shadow-lg: 0 14px 30px -20px rgba(0, 0, 0, 0.18);
-  --shadow-brand: 0 3px 10px -5px rgba(107, 78, 155, 0.35);
+  --shadow-xs: 2px 2px 0 rgba(70, 52, 22, 0.07);
+  --shadow-sm: 3px 3px 0 rgba(70, 52, 22, 0.1);
+  --shadow-md: 5px 5px 0 rgba(70, 52, 22, 0.12);
+  --shadow-lg: 7px 7px 0 rgba(70, 52, 22, 0.12);
+  --shadow-brand: 3px 3px 0 rgba(107, 78, 155, 0.3);
+
+  --marker: #ffe08a;
+  --marker-2: #dccbf7;
 
   --maxw: 1180px;
   --header-h: 68px;
@@ -118,24 +121,26 @@
   --danger-50: #33201d;
   --danger-500: #e0857b;
 
-  --ink-900: #f0f0f0;
-  --ink-800: #dcdcdc;
-  --ink-700: #c2c2c2;
-  --ink-500: #9e9e9e;
-  --ink-400: #8a8a8a;
-  --ink-300: #6b6b6b;
-  --line: #2e2e2c;
-  --line-strong: #3d3d3a;
-  --surface: #1a1a19;
-  --surface-2: #232322;
-  --bg: #121212;
-  --header-bg: rgba(24, 24, 23, 0.94);
-  --skeleton-bg: #262625;
+  --ink-900: #f6eedd;
+  --ink-800: #e6dcc8;
+  --ink-700: #c9beaa;
+  --ink-500: #a2967f;
+  --ink-400: #8b7f6a;
+  --ink-300: #6f6452;
+  --line: #3a3024;
+  --line-strong: #4a3d2c;
+  --surface: #201b14;
+  --surface-2: #2a231a;
+  --bg: #17140f;
+  --header-bg: rgba(23, 20, 15, 0.92);
+  --skeleton-bg: #2a2318;
   --skeleton-shine: rgba(255, 255, 255, 0.05);
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-sm: 0 3px 10px -6px rgba(0, 0, 0, 0.6);
-  --shadow-md: 0 14px 30px -18px rgba(0, 0, 0, 0.75);
-  --shadow-lg: 0 24px 48px -26px rgba(0, 0, 0, 0.8);
-  --shadow-brand: 0 4px 14px -6px rgba(63, 154, 114, 0.35);
+  --shadow-xs: 2px 2px 0 rgba(0, 0, 0, 0.42);
+  --shadow-sm: 3px 3px 0 rgba(0, 0, 0, 0.5);
+  --shadow-md: 5px 5px 0 rgba(0, 0, 0, 0.52);
+  --shadow-lg: 7px 7px 0 rgba(0, 0, 0, 0.52);
+  --shadow-brand: 3px 3px 0 rgba(139, 107, 196, 0.38);
+  --marker: rgba(224, 178, 64, 0.38);
+  --marker-2: rgba(139, 107, 196, 0.35);
 }
