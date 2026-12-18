@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppHeader from './components/layout/AppHeader.vue'
+import MobileTabBar from './components/layout/MobileTabBar.vue'
 import ToastHost from './components/common/ToastHost.vue'
 import EntryView from './views/EntryView.vue'
 
@@ -23,9 +24,10 @@ function finishEntry() {
 <template>
   <div class="app-shell">
     <AppHeader v-if="!entering || leaving" />
-    <main class="page-container">
+    <main class="page-container app-main">
       <RouterView />
     </main>
+    <MobileTabBar v-if="!entering || leaving" />
     <ToastHost />
     <Transition name="entry-fade">
       <div v-if="entering" class="entry-layer" :class="{ 'entry-layer--out': leaving }">
@@ -46,5 +48,13 @@ function finishEntry() {
 .entry-layer--out {
   opacity: 0;
   pointer-events: none;
+}
+</style>
+
+<style scoped>
+@media (max-width: 720px) {
+  .app-main {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
 }
 </style>

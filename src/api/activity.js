@@ -4,26 +4,22 @@
      GET /api/activities/:id
      GET /api/activities/:id/related
      GET /api/activities/facets */
-import { activities, categoryMap } from '@/mock/activities'
+import { activities, categoryMap } from '../mock/activities.js'
+import { joinedCount } from '../services/applications.js'
+import { isHidden, isRemoved } from '../services/activityAdmin.js'
+import { request } from './mockConfig'
 
-export const MOCK_FAIL_KEY = 'campuslink:mock-fail'
+/* 延迟与失败开关统一放在 mockConfig.js：发布、编辑接口共用同一个开关 */
+export { MOCK_FAIL_KEY } from './mockConfig'
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
-/** 模拟网络延迟；演示「请求失败状态」时可在控制台执行
- *  localStorage.setItem('campuslink:mock-fail','1') */
-async function request(payload) {
-  await wait(200 + Math.random() * 220)
-  if (localStorage.getItem(MOCK_FAIL_KEY) === '1') {
-    throw new Error('网络连接超时，请稍后重试')
-  }
-  return payload
-}
 
 /* ---------- 状态派生：不写死在数据里，由时间与名额实时计算 ---------- */
 const HOUR = 3600000
 
 export function resolveStatus(activity, now = Date.now()) {
+  // 发起者主动取消优先级最高：取消后即使还没到截止时间，也不再接受申请
+  if (activity.cancelledAt) return 'cancelled'
   const end = new Date(activity.endTime).getTime()
   const deadline = new Date(activity.deadline).getTime()
   if (end < now) return 'ended'
@@ -33,7 +29,13 @@ export function resolveStatus(activity, now = Date.now()) {
   return 'recruiting'
 }
 
-const withStatus = (a) => ({ ...a, status: resolveStatus(a) })
+const withStatus = (a) => {
+  const activity = { ...a, joined: joinedCount(a) }
+  return { ...activity, status: isHidden(a.id) ? 'offline' : resolveStatus(activity) }
+}
+
+const isVisible = (activity, includeHidden = false) =>
+  !isRemoved(activity.id) && (includeHidden || !isHidden(activity.id))
 
 /* ---------- 关键词：标题 / 摘要 / 标签 / 主办方 / 场地 ---------- */
 function matchKeyword(a, keyword) {
@@ -116,8 +118,9 @@ export async function fetchActivities({
   sort = 'recommend',
   page = 1,
   pageSize = 9,
+  includeHidden = false,
 } = {}) {
-  const all = activities.map(withStatus)
+  const all = activities.map(withStatus).filter((a) => isVisible(a, includeHidden))
 
   const filtered = all.filter(
     (a) =>
@@ -150,6 +153,7 @@ export async function fetchFacets({
 } = {}) {
   const all = activities
     .map(withStatus)
+    .filter((a) => isVisible(a))
     .filter(
       (a) =>
         matchKeyword(a, keyword) &&
@@ -165,7 +169,7 @@ export async function fetchFacets({
 /* ---------- 详情 ---------- */
 export async function fetchActivityById(id) {
   const found = activities.find((a) => a.id === id)
-  if (!found) {
+  if (!found || isRemoved(id)) {
     await wait(180)
     throw new Error('活动不存在或已被主办方删除')
   }
@@ -175,7 +179,7 @@ export async function fetchActivityById(id) {
 /* ---------- 收藏夹：按 id 批量取（对应 GET /api/activities?ids=） ---------- */
 export async function fetchActivitiesByIds(ids = []) {
   const map = new Map(activities.map((a) => [a.id, withStatus(a)]))
-  const list = ids.map((id) => map.get(id)).filter(Boolean)
+  const list = ids.map((id) => map.get(id)).filter((a) => a && !isRemoved(a.id))
   return request({ list })
 }
 
@@ -186,7 +190,7 @@ export async function fetchActivitiesByIds(ids = []) {
   const current = activities.find((a) => a.id === id)
   if (!current) return request({ list: [] })
   const list = activities
-    .filter((a) => a.id !== id)
+    .filter((a) => a.id !== id && isVisible(a))
     .map(withStatus)
     .map((a) => ({
       ...a,
@@ -199,7 +203,7 @@ export async function fetchActivitiesByIds(ids = []) {
 
 /* ---------- 首页：推荐区域 + 即将截止 + 平台数据 ---------- */
 export async function fetchHomeData() {
-  const all = activities.map(withStatus)
+  const all = activities.map(withStatus).filter((a) => isVisible(a))
   const recommend = [...all]
     .filter((a) => a.status !== 'ended')
     .sort(SORTERS.recommend)

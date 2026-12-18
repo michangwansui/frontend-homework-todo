@@ -4,7 +4,6 @@ import { defineStore } from 'pinia'
 const KEYS = {
   profile: 'campuslink:user',
   favorites: 'campuslink:favorites',
-  applications: 'campuslink:applications',
 }
 
 function read(key, fallback) {
@@ -35,16 +34,16 @@ const pickColor = (seed = '') => {
 
 export const useUserStore = defineStore('user', () => {
   const currentUser = ref(read(KEYS.profile, null))
-  const favorites = ref(read(KEYS.favorites, []))
-  /** { [activityId]: { status: 'pending' | 'approved' | 'rejected', note, at } } */
-  const applications = ref(read(KEYS.applications, {}))
+  const savedFavorites = read(KEYS.favorites, [])
+  const favorites = ref(
+    Array.isArray(savedFavorites) ? savedFavorites.filter((id) => typeof id === 'string') : [],
+  )
   const loading = ref(false)
 
   const isLoggedIn = computed(() => Boolean(currentUser.value))
   const displayName = computed(() => currentUser.value?.name || '')
   const favoriteCount = computed(() => favorites.value.length)
   const isFavorite = computed(() => (id) => favorites.value.includes(id))
-  const applicationOf = computed(() => (id) => applications.value[id] || null)
 
   function setCurrentUser(user) {
     currentUser.value = user
@@ -99,36 +98,18 @@ export const useUserStore = defineStore('user', () => {
     return favorites.value.includes(id)
   }
 
-  function apply(id, note = '') {
-    applications.value[id] = {
-      status: 'pending',
-      note,
-      at: new Date().toISOString(),
-    }
-    write(KEYS.applications, applications.value)
-  }
-
-  function cancelApply(id) {
-    delete applications.value[id]
-    write(KEYS.applications, applications.value)
-  }
-
   return {
     currentUser,
     favorites,
-    applications,
     loading,
     isLoggedIn,
     displayName,
     favoriteCount,
     isFavorite,
-    applicationOf,
     setCurrentUser,
     login,
     register,
     logout,
     toggleFavorite,
-    apply,
-    cancelApply,
   }
 })

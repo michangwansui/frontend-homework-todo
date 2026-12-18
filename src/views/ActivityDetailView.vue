@@ -7,14 +7,19 @@ import StatusBadge from '@/components/activity/StatusBadge.vue'
 import BaseModal from '@/components/common/BaseModal.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import { fetchActivityById, fetchRelated } from '@/api/activity'
+import { cancelActivity } from '@/api/myActivities'
 import { campusMap, categoryMap } from '@/mock/activities'
 import { countdown, formatRange, monthDay, percent } from '@/utils/format'
 import { useUserStore } from '@/stores/user'
+import { useApplicationStore } from '@/stores/application'
+import { applicationStatusLabels } from '@/services/applications'
 import { useToast } from '@/composables/useToast'
 
 const route = useRoute()
 const router = useRouter()
 const user = useUserStore()
+const applications = useApplicationStore()
+const isOrganizer = computed(() => state.value.activity?.organizer.id === user.currentUser?.id)
 const { toast } = useToast()
 
 const state = ref({ loading: true, error: '', activity: null, related: [] })
@@ -34,8 +39,17 @@ const isFav = computed(() =>
   state.value.activity ? user.isFavorite(state.value.activity.id) : false,
 )
 const application = computed(() =>
-  state.value.activity ? user.applicationOf(state.value.activity.id) : null,
+  state.value.activity ? applications.applicationOf(state.value.activity.id) : null,
 )
+
+/** 发起者本人：详情页多出「编辑活动 / 取消活动」入口 */
+const isOwner = computed(() => {
+  const a = state.value.activity
+  if (!a || !user.isLoggedIn) return false
+  return (a.ownerId || a.organizer?.id) === user.currentUser?.id
+})
+const cancelOpen = ref(false)
+const cancelling = ref(false)
 
 /** 发起人常说的几句话，按活动类型给个参考 */
 const NOTES = {
@@ -55,7 +69,7 @@ const organizerNote = computed(() => {
 const canApply = computed(() => {
   const a = state.value.activity
   if (!a) return false
-  return a.status === 'recruiting' || a.status === 'closing'
+  return !isOrganizer.value && (a.status === 'recruiting' || a.status === 'closing')
 })
 
 async function load(id) {
@@ -102,18 +116,42 @@ function openApply() {
 }
 
 function submitApply() {
+  if (submitting.value) return
   submitting.value = true
-  setTimeout(() => {
-    user.apply(state.value.activity.id, note.value.trim())
-    submitting.value = false
+  try {
+    applications.submit(state.value.activity.id, note.value)
     applyOpen.value = false
     toast('申请已提交，等待发起者审核', 'success')
-  }, 480)
+  } catch (error) {
+    toast(error.message, 'error')
+  } finally {
+    submitting.value = false
+  }
 }
 
 function cancelApply() {
-  user.cancelApply(state.value.activity.id)
-  toast('已撤回申请', 'info')
+  try {
+    applications.cancel(application.value.id)
+    toast('已撤回申请', 'info')
+  } catch (error) {
+    toast(error.message, 'error')
+  }
+}
+
+/** 发起者取消活动：取消后详情页变成「已取消」，申请入口关闭 */
+async function confirmCancel() {
+  cancelling.value = true
+  try {
+    const id = state.value.activity.id
+    await cancelActivity(id)
+    state.value.activity = await fetchActivityById(id)
+    cancelOpen.value = false
+    toast('活动已取消，报名入口已经关闭', 'info')
+  } catch (e) {
+    toast(e.message || '取消失败，请稍后重试', 'error')
+  } finally {
+    cancelling.value = false
+  }
 }
 
 watch(
@@ -151,10 +189,21 @@ watch(
       </div>
 
       <template v-else-if="state.activity">
+        <p v-if="state.activity.status === 'cancelled'" class="cancel-banner" role="status">
+          <strong>这个活动已被发起者取消</strong>
+          <span>不再接受新的申请，已经提交的申请以发起者的回复为准。</span>
+        </p>
+
         <div class="layout">
           <!-- 左栏 -->
           <div class="main">
             <header class="title-block">
+              <img
+                v-if="state.activity.cover"
+                class="detail-cover"
+                :src="state.activity.cover"
+                alt="活动封面"
+              />
               <div class="kind">
                 <span class="kind-emoji">{{ cat.emoji }}</span>
                 {{ cat.label }}
@@ -177,6 +226,23 @@ watch(
                   {{ monthDay(state.activity.createdAt) }} · {{ state.activity.views }} 次浏览
                 </span>
               </p>
+
+              <div v-if="isOwner && !state.activity.cancelledAt" class="owner-bar">
+                <span class="owner-tag">你是发起者</span>
+                <RouterLink
+                  class="btn btn--ghost btn--sm"
+                  :to="{ name: 'activity-edit', params: { id: state.activity.id } }"
+                >
+                  编辑活动
+                </RouterLink>
+                <button
+                  class="btn btn--ghost btn--sm owner-cancel"
+                  type="button"
+                  @click="cancelOpen = true"
+                >
+                  取消活动
+                </button>
+              </div>
             </header>
 
             <section class="info-card">
@@ -297,17 +363,34 @@ watch(
                 {{ left.over ? '报名已截止' : `报名截止：${left.text}` }}
               </p>
 
-              <template v-if="application">
+              <template v-if="isOrganizer">
+                <RouterLink
+                  class="btn btn--primary btn--block"
+                  :to="{ name: 'application-review', params: { id: state.activity.id } }"
+                  >审核申请</RouterLink
+                >
+              </template>
+              <template
+                v-else-if="application && ['pending', 'approved'].includes(application.status)"
+              >
                 <div class="applied">
                   <span class="applied-dot" />
-                  申请已提交，等待发起者审核
+                  {{ applicationStatusLabels[application.status] }}
                 </div>
-                <button class="btn btn--ghost btn--block" type="button" @click="cancelApply">
+                <button
+                  v-if="application.status === 'pending'"
+                  class="btn btn--ghost btn--block"
+                  type="button"
+                  @click="cancelApply"
+                >
                   撤回申请
                 </button>
               </template>
 
               <template v-else>
+                <p v-if="application">
+                  上次申请：{{ applicationStatusLabels[application.status] }}
+                </p>
                 <button
                   class="btn btn--primary btn--lg btn--block"
                   type="button"
@@ -321,7 +404,9 @@ watch(
                         ? '名额已满'
                         : state.activity.status === 'closed'
                           ? '报名已截止'
-                          : '活动已结束'
+                          : state.activity.status === 'cancelled'
+                            ? '活动已取消'
+                            : '活动已结束'
                   }}
                 </button>
               </template>
@@ -339,8 +424,9 @@ watch(
               </div>
 
               <p class="apply-note">
-                提交后发起者能看到你的备注，一般一天内回复，结果在个人中心能查到。请勿在备注中填写身份证号等敏感信息。
+                提交后由发起者审核，通过后占用一个名额。请勿在备注中填写敏感信息。
               </p>
+              <RouterLink :to="{ name: 'my-applications' }">查看我的申请</RouterLink>
             </div>
 
             <div class="tip-card">
@@ -401,6 +487,18 @@ watch(
         <button class="btn btn--ghost" type="button" @click="applyOpen = false">取消</button>
         <button class="btn btn--primary" type="button" :disabled="submitting" @click="submitApply">
           {{ submitting ? '提交中…' : '确认申请' }}
+        </button>
+      </template>
+    </BaseModal>
+
+    <BaseModal v-model="cancelOpen" title="取消这个活动？" width="440px">
+      <p class="cancel-text">
+        取消后活动仍保留在「我的发布」里，但报名入口会关闭，详情页显示「已取消」。其他同学将无法再提交申请。
+      </p>
+      <template #footer>
+        <button class="btn btn--ghost" type="button" @click="cancelOpen = false">再想想</button>
+        <button class="btn btn--primary" type="button" :disabled="cancelling" @click="confirmCancel">
+          {{ cancelling ? '处理中…' : '确认取消' }}
         </button>
       </template>
     </BaseModal>
@@ -817,6 +915,61 @@ watch(
   font-size: var(--fs-11);
   color: var(--ink-400);
 }
+.detail-cover {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  margin-bottom: var(--sp-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+}
+.cancel-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: var(--sp-5);
+  padding: 12px var(--sp-4);
+  border-radius: var(--r-md);
+  background: var(--danger-50);
+  border: 1px solid color-mix(in srgb, var(--danger-500) 26%, transparent);
+  font-size: var(--fs-12);
+  color: var(--danger-500);
+}
+.cancel-banner strong {
+  font-size: var(--fs-13);
+}
+.cancel-banner span {
+  color: var(--ink-500);
+}
+.owner-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+  padding: 10px var(--sp-3);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px dashed var(--line-strong);
+}
+.owner-tag {
+  font-size: var(--fs-11);
+  font-weight: 600;
+  color: var(--brand-600);
+}
+.owner-cancel {
+  color: var(--danger-500);
+}
+.owner-cancel:hover {
+  border-color: var(--danger-500);
+  background: var(--danger-50);
+  color: var(--danger-500);
+}
+.cancel-text {
+  font-size: var(--fs-13);
+  line-height: 1.8;
+  color: var(--ink-500);
+}
 @media (max-width: 1024px) {
   .layout,
   .loading-cols {
@@ -835,7 +988,7 @@ watch(
   }
 }
 
-/* ---------- 贴纸风：类型标签做成贴纸、标题下加荧光笔 ---------- */
+/* ---------- 贴纸风：类型标签做成贴纸 ---------- */
 .kind {
   display: inline-flex;
   align-items: center;

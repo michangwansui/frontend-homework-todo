@@ -19,6 +19,7 @@ const navs = [
   { name: 'activities', label: '活动广场' },
   { name: 'publish', label: '发布活动' },
   { name: 'profile', label: '个人中心' },
+  { name: 'my-applications', label: '我的申请' },
 ]
 
 const isActive = (name) =>
@@ -379,16 +380,10 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
     display: none;
   }
   .nav {
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .nav::-webkit-scrollbar {
     display: none;
   }
-  .nav-link {
-    padding: 7px 9px;
-    font-size: var(--fs-13);
-    white-space: nowrap;
+  .actions {
+    margin-left: auto;
   }
   .user-name {
     display: none;

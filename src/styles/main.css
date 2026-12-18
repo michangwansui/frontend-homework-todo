@@ -87,3 +87,23 @@ a {
     padding: 28px var(--sp-4) 40px;
   }
 }
+:where(.application-page) {
+  padding-block: 32px;
+}
+.application-record {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid var(--border, #dde3df);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.application-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.application-filter {
+  display: block;
+  max-width: 240px;
+  margin-block: 20px;
+}

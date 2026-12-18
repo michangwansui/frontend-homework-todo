@@ -3,6 +3,18 @@ import { useUserStore } from '@/stores/user'
 
 const routes = [
   {
+    path: '/applications',
+    name: 'my-applications',
+    component: () => import('../views/MyApplicationsView.vue'),
+    meta: { title: '我的申请', requiresAuth: true },
+  },
+  {
+    path: '/activities/:id/applications',
+    name: 'application-review',
+    component: () => import('../views/ApplicationReviewView.vue'),
+    meta: { title: '申请审核', requiresAuth: true },
+  },
+  {
     path: '/',
     name: 'home',
     component: () => import('../views/HomeView.vue'),
@@ -26,16 +38,23 @@ const routes = [
     meta: { title: '活动详情' },
   },
   {
+    // 编辑活动：同一页面，靠路由参数回填数据（未登录先去登录）
+    path: '/activities/:id/edit',
+    name: 'activity-edit',
+    component: () => import('../views/PublishView.vue'),
+    meta: { title: '编辑活动', requiresAuth: true },
+  },
+  {
     path: '/publish',
     name: 'publish',
     component: () => import('../views/PublishView.vue'),
-    meta: { title: '发布活动' },
+    meta: { title: '发布活动', requiresAuth: true },
   },
   {
     path: '/profile',
     name: 'profile',
     component: () => import('../views/ProfileView.vue'),
-    meta: { title: '个人中心' },
+    meta: { title: '个人中心', requiresAuth: true },
   },
   {
     path: '/login',
