@@ -497,7 +497,12 @@ watch(
       </p>
       <template #footer>
         <button class="btn btn--ghost" type="button" @click="cancelOpen = false">再想想</button>
-        <button class="btn btn--primary" type="button" :disabled="cancelling" @click="confirmCancel">
+        <button
+          class="btn btn--primary"
+          type="button"
+          :disabled="cancelling"
+          @click="confirmCancel"
+        >
           {{ cancelling ? '处理中…' : '确认取消' }}
         </button>
       </template>
