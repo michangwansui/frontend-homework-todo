@@ -227,8 +227,6 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 }
 .brand-text small {
   font-size: var(--fs-11);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--ink-400);
 }
 .nav {
@@ -405,5 +403,25 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
   .actions {
     gap: 4px;
   }
+}
+
+/* ---------- 贴纸风 ---------- */
+.header {
+  border-bottom: 1px dashed var(--line-strong);
+}
+.brand-mark {
+  box-shadow: 2px 2px 0 rgba(107, 78, 155, 0.28);
+  transition: transform 0.2s var(--ease);
+}
+.brand:hover .brand-mark {
+  transform: scale(1.06);
+}
+.nav-link {
+  border-radius: var(--r-pill);
+}
+.nav-link--active {
+  padding: 6px 12px;
+  border: 1px solid var(--brand-100);
+  background: var(--brand-50);
 }
 </style>

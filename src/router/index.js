@@ -21,6 +21,10 @@ const routes = [
     meta: { title: '首页' },
   },
   {
+    path: '/home',
+    redirect: '/',
+  },
+  {
     path: '/activities',
     name: 'activities',
     component: () => import('../views/ActivitiesView.vue'),

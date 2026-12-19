@@ -441,4 +441,25 @@ function onKeydown(e) {
     height: 32px;
   }
 }
+
+/* ---------- 贴纸风：硬阴影、倾斜日期块、会转的 emoji ---------- */
+.card {
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-md);
+}
+.date {
+  border: 1px solid rgba(70, 52, 22, 0.08);
+}
+.kind-emoji {
+  display: inline-block;
+  font-size: 14px;
+  transition: transform 0.2s var(--ease);
+}
+.card:hover .kind-emoji {
+  transform: scale(1.15);
+}
 </style>
