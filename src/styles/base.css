@@ -357,3 +357,37 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* ---------- 纸感与贴纸风：底纹、荧光笔标题 ---------- */
+.section-title {
+  display: inline-block;
+  padding: 0 4px;
+  margin-left: -4px;
+  background: linear-gradient(180deg, transparent 58%, var(--marker) 58%);
+  border-radius: 4px;
+}
+.btn--primary {
+  border: 1px solid var(--brand-700);
+}
+.btn--ghost {
+  box-shadow: var(--shadow-xs);
+}
+.chip {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow-xs);
+}
+.chip:hover {
+  background: var(--brand-50);
+  border-color: var(--brand-300);
+}
+.chip--active {
+  background: var(--brand-600);
+  border-color: var(--brand-700);
+  box-shadow: var(--shadow-xs);
+}
+.tag {
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  border-color: var(--line);
+}

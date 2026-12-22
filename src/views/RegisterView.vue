@@ -75,7 +75,7 @@ async function submit() {
 </script>
 
 <template>
-  <AuthPanel title="注册" subtitle="用校园身份加入，活动信息更可信">
+  <AuthPanel title="注册" subtitle="注册后可以申请活动和收藏">
     <form class="form" novalidate @submit.prevent="submit">
       <div class="grid-2">
         <label class="field">

@@ -79,7 +79,7 @@ onBeforeUnmount(() => clearTimeout(timer))
   gap: 8px;
   width: 100%;
   height: 48px;
-  padding: 0 6px 0 16px;
+  padding: 0 5px 0 16px;
   background: var(--surface);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-pill);
@@ -134,8 +134,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 }
 .search-btn {
   flex: none;
-  height: 100%;
-  margin: 5px 0;
+  height: calc(100% - 10px);
   padding: 0 22px;
   border-radius: var(--r-pill);
   background: var(--brand-600);
