@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppHeader from './components/layout/AppHeader.vue'
 import MobileTabBar from './components/layout/MobileTabBar.vue'
@@ -9,8 +9,16 @@ import EntryView from './views/EntryView.vue'
 const route = useRoute()
 const ENTERED_KEY = 'campuslink:entered'
 
-const entering = ref(route.path === '/' && sessionStorage.getItem(ENTERED_KEY) !== '1')
+const entering = ref(false)
 const leaving = ref(false)
+
+watch(
+  () => route.path,
+  (path) => {
+    entering.value = path === '/' && sessionStorage.getItem(ENTERED_KEY) !== '1'
+  },
+  { immediate: true },
+)
 
 function finishEntry() {
   sessionStorage.setItem(ENTERED_KEY, '1')
