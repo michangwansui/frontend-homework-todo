@@ -82,7 +82,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    // 现在只有 Mock 活动；C 的发布数据接入后，这里改成统一的活动查询
+    // 统一活动查询：包含 C 发布到本机的活动；个人中心还需要看到已下架活动
     const res = await fetchActivities({ pageSize: 100, includeHidden: true })
     activities.value = res.list
   } catch (e) {
@@ -332,12 +332,22 @@ watch(
                   </RouterLink>
                   <span v-else class="row-title row-title--muted">活动已移除</span>
                   <ApplicationStatusBadge :status="item.status" />
+                  <StatusBadge
+                    v-if="item.activity && ['cancelled', 'offline'].includes(item.activity.status)"
+                    :status="item.activity.status"
+                  />
                 </div>
                 <p class="row-meta">
                   申请于 {{ fromNow(item.createdAt) }}
                   <span v-if="item.reviewedAt"> · 审核于 {{ fromNow(item.reviewedAt) }}</span>
                 </p>
                 <p v-if="item.note" class="row-note">“{{ item.note }}”</p>
+                <p v-if="item.activity?.status === 'cancelled'" class="row-alert">
+                  活动已被发起者取消，申请不会再进入审核。
+                </p>
+                <p v-else-if="item.activity?.status === 'offline'" class="row-alert">
+                  活动已下架，暂不公开展示。
+                </p>
               </div>
 
               <div class="row-actions">
@@ -522,6 +532,12 @@ watch(
   color: var(--ink-700);
   font-size: var(--fs-13);
   line-height: 1.7;
+}
+.row-alert {
+  margin-top: 8px;
+  color: var(--danger-500);
+  font-size: var(--fs-12);
+  line-height: 1.6;
 }
 .row-actions {
   display: flex;
