@@ -11,6 +11,11 @@ import EmptyState from '@/components/common/EmptyState.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import ListSkeleton from '@/components/common/ListSkeleton.vue'
 import { fetchActivities, resolveStatus } from '@/api/activity'
+import {
+  cancelActivity as cancelMyActivity,
+  findMyActivity,
+  removeActivity as removeMyActivity,
+} from '@/api/myActivities'
 import { joinedCount } from '@/services/applications'
 import { hideActivity, isHidden, removeActivity, restoreActivity } from '@/services/activityAdmin'
 import { useUserStore } from '@/stores/user'
@@ -77,7 +82,7 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    // 现在只有 Mock 活动；C 的发布数据接入后，这里改成统一的活动查询
+    // 统一活动查询：包含 C 发布到本机的活动；个人中心还需要看到已下架活动
     const res = await fetchActivities({ pageSize: 100, includeHidden: true })
     activities.value = res.list
   } catch (e) {
@@ -90,6 +95,10 @@ async function load() {
 function liveStatus(activity) {
   if (isHidden(activity.id)) return 'offline'
   return resolveStatus({ ...activity, joined: joinedCount(activity) })
+}
+
+function isLocalActivity(id) {
+  return Boolean(findMyActivity(id))
 }
 
 function askConfirm(options) {
@@ -115,6 +124,19 @@ function openCancel(application) {
     confirmText: '确认撤回',
     success: '已撤回申请',
     action: () => applications.cancel(application.id),
+  })
+}
+
+function openCancelActivity(activity) {
+  askConfirm({
+    title: '取消活动',
+    message: `取消「${activity.title}」后，活动仍会显示“已取消”，但不能再接受申请。`,
+    confirmText: '取消活动',
+    success: '活动已取消',
+    action: async () => {
+      await cancelMyActivity(activity.id)
+      await load()
+    },
   })
 }
 
@@ -152,7 +174,11 @@ function openRemove(activity) {
     danger: true,
     success: '活动已删除',
     action: async () => {
-      removeActivity(activity.id)
+      if (findMyActivity(activity.id)) {
+        await removeMyActivity(activity.id)
+      } else {
+        removeActivity(activity.id)
+      }
       await load()
     },
   })
@@ -225,6 +251,21 @@ watch(
                   {{ pendingByActivity[item.id] }} 条待审核
                 </span>
                 <RouterLink
+                  v-if="isLocalActivity(item.id) && item.status !== 'cancelled'"
+                  class="btn btn--ghost btn--sm"
+                  :to="{ name: 'activity-edit', params: { id: item.id } }"
+                >
+                  编辑
+                </RouterLink>
+                <button
+                  v-if="isLocalActivity(item.id) && item.status !== 'cancelled'"
+                  class="btn btn--ghost btn--sm"
+                  type="button"
+                  @click="openCancelActivity(item)"
+                >
+                  取消活动
+                </button>
+                <RouterLink
                   v-if="pendingByActivity[item.id]"
                   class="btn btn--ghost btn--sm"
                   :to="{ name: 'application-review', params: { id: item.id } }"
@@ -247,7 +288,7 @@ watch(
                   重新上架
                 </button>
                 <button
-                  v-else
+                  v-else-if="!isLocalActivity(item.id)"
                   class="btn btn--ghost btn--sm"
                   type="button"
                   @click="openOffline(item)"
@@ -291,12 +332,22 @@ watch(
                   </RouterLink>
                   <span v-else class="row-title row-title--muted">活动已移除</span>
                   <ApplicationStatusBadge :status="item.status" />
+                  <StatusBadge
+                    v-if="item.activity && ['cancelled', 'offline'].includes(item.activity.status)"
+                    :status="item.activity.status"
+                  />
                 </div>
                 <p class="row-meta">
                   申请于 {{ fromNow(item.createdAt) }}
                   <span v-if="item.reviewedAt"> · 审核于 {{ fromNow(item.reviewedAt) }}</span>
                 </p>
                 <p v-if="item.note" class="row-note">“{{ item.note }}”</p>
+                <p v-if="item.activity?.status === 'cancelled'" class="row-alert">
+                  活动已被发起者取消，申请不会再进入审核。
+                </p>
+                <p v-else-if="item.activity?.status === 'offline'" class="row-alert">
+                  活动已下架，暂不公开展示。
+                </p>
               </div>
 
               <div class="row-actions">
@@ -481,6 +532,12 @@ watch(
   color: var(--ink-700);
   font-size: var(--fs-13);
   line-height: 1.7;
+}
+.row-alert {
+  margin-top: 8px;
+  color: var(--danger-500);
+  font-size: var(--fs-12);
+  line-height: 1.6;
 }
 .row-actions {
   display: flex;

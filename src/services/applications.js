@@ -55,6 +55,7 @@ function requireUser(user) {
 
 function requireOpen(activity, records) {
   if (!activity) throw new Error('活动不存在')
+  if (activity.cancelledAt) throw new Error('活动已取消')
   if (new Date(activity.endTime).getTime() <= Date.now()) throw new Error('活动已结束')
   if (new Date(activity.deadline).getTime() <= Date.now()) throw new Error('报名已截止')
   if (joinedCount(activity, records) >= activity.capacity) throw new Error('活动名额已满')
