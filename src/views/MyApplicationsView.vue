@@ -269,13 +269,9 @@ function confirmCancel() {
 }
 .filters {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sp-2);
   margin-bottom: var(--sp-5);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.filters::-webkit-scrollbar {
-  display: none;
 }
 .filter {
   display: inline-flex;
