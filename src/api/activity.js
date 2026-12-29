@@ -7,10 +7,10 @@
 import { activities, categoryMap } from '../mock/activities.js'
 import { joinedCount } from '../services/applications.js'
 import { isHidden, isRemoved } from '../services/activityAdmin.js'
-import { request } from './mockConfig'
+import { request } from './mockConfig.js'
 
 /* 延迟与失败开关统一放在 mockConfig.js：发布、编辑接口共用同一个开关 */
-export { MOCK_FAIL_KEY } from './mockConfig'
+export { MOCK_FAIL_KEY } from './mockConfig.js'
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 

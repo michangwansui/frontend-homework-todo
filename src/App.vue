@@ -1,5 +1,5 @@
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppHeader from './components/layout/AppHeader.vue'
 import MobileTabBar from './components/layout/MobileTabBar.vue'
@@ -9,8 +9,30 @@ import EntryView from './views/EntryView.vue'
 const route = useRoute()
 const ENTERED_KEY = 'campuslink:entered'
 
-const entering = ref(route.path === '/' && sessionStorage.getItem(ENTERED_KEY) !== '1')
+const entering = ref(false)
 const leaving = ref(false)
+
+let entryDecided = false
+
+function decideEntry() {
+  // 等待 router 首次解析完成，跳过 START_LOCATION（matched 为空）
+  if (entryDecided || route.matched.length === 0) return
+  entryDecided = true
+
+  const alreadyEntered = sessionStorage.getItem(ENTERED_KEY) === '1'
+  if (route.path === '/' && !alreadyEntered) {
+    entering.value = true
+  } else {
+    // 深链接进入或已经看过：标记已进入，之后回首页不再重播动画
+    sessionStorage.setItem(ENTERED_KEY, '1')
+  }
+}
+
+watch(
+  () => route.matched.length,
+  () => decideEntry(),
+  { immediate: true },
+)
 
 function finishEntry() {
   sessionStorage.setItem(ENTERED_KEY, '1')
