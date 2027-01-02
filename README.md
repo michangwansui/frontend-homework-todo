@@ -10,11 +10,11 @@
 
 ## 一、环境要求
 
-| 项目 | 要求 |
-| --- | --- |
+| 项目    | 要求                                                                                      |
+| ------- | ----------------------------------------------------------------------------------------- |
 | Node.js | **22 及以上**（`package.json` 的 `engines` 为 `>=22`，仓库带 `.nvmrc`，建议全组统一版本） |
-| npm | 随 Node.js 安装即可 |
-| 浏览器 | 现代浏览器（Chrome / Edge / Firefox / Safari 近两年版本） |
+| npm     | 随 Node.js 安装即可                                                                       |
+| 浏览器  | 现代浏览器（Chrome / Edge / Firefox / Safari 近两年版本）                                 |
 
 检查本机版本：
 
@@ -65,20 +65,20 @@ node --test tests/
 
 ## 四、功能一览
 
-| 模块 | 已实现内容 |
-| --- | --- |
-| 入场动画 | 首次进入首页时播放 Canvas 粒子动画，点击后进入首页；同一会话内不重复播放 |
-| 登录 / 注册 | 本地模拟登录与注册，登录态持久化到 `localStorage` |
-| 首页 | 平台数据概览、分类入口、推荐活动、即将截止 |
-| 活动广场 | 关键词搜索、类型多选、时间范围、校区、状态组合筛选；四种排序；分页 |
-| 活动详情 | 时间地点、名额、费用、报名要求、收藏；同类活动推荐 |
-| 申请加入 | 申请弹窗填写说明；提交后状态为「待审核」，不占用名额 |
-| 申请审核 | 发起者通过 / 拒绝；通过时占用名额；按状态筛选 |
-| 我的申请 | 查看处理结果，待审核状态可撤回 |
-| 个人中心 | 我的发布、我的申请、我的收藏三个标签页 |
-| 收藏 | 顶部入口与个人中心共用同一份列表 |
-| 移动端 | 720px 以下启用底部四栏导航，核心流程可完整走通 |
-| 主题 | 亮色 / 暗色切换，偏好保存在 `localStorage` |
+| 模块        | 已实现内容                                                               |
+| ----------- | ------------------------------------------------------------------------ |
+| 入场动画    | 首次进入首页时播放 Canvas 粒子动画，点击后进入首页；同一会话内不重复播放 |
+| 登录 / 注册 | 本地模拟登录与注册，登录态持久化到 `localStorage`                        |
+| 首页        | 平台数据概览、分类入口、推荐活动、即将截止                               |
+| 活动广场    | 关键词搜索、类型多选、时间范围、校区、状态组合筛选；四种排序；分页       |
+| 活动详情    | 时间地点、名额、费用、报名要求、收藏；同类活动推荐                       |
+| 申请加入    | 申请弹窗填写说明；提交后状态为「待审核」，不占用名额                     |
+| 申请审核    | 发起者通过 / 拒绝；通过时占用名额；按状态筛选                            |
+| 我的申请    | 查看处理结果，待审核状态可撤回                                           |
+| 个人中心    | 我的发布、我的申请、我的收藏三个标签页                                   |
+| 收藏        | 顶部入口与个人中心共用同一份列表                                         |
+| 移动端      | 720px 以下启用底部四栏导航，核心流程可完整走通                           |
+| 主题        | 亮色 / 暗色切换，偏好保存在 `localStorage`                               |
 
 ### 业务规则
 
@@ -98,15 +98,15 @@ node --test tests/
 
 ## 五、技术栈
 
-| 类别 | 技术 / 工具及版本 | 用途 |
-| --- | --- | --- |
-| 框架 | Vue 3.5（`<script setup>` 组合式 API） | 组件化界面 |
-| 构建 | Vite 7 | 本地开发服务器与生产构建 |
-| 路由 | Vue Router 4（Hash 模式） | 页面导航、登录守卫、标题切换 |
-| 状态管理 | Pinia 3 | 用户、收藏、申请等跨页面状态 |
-| 代码规范 | ESLint 9 + Prettier 3 | 语法检查与格式统一 |
-| 测试 | Node.js 内置 `node:test` | 申请与审核业务规则单元测试 |
-| 部署 | GitHub Actions + GitHub Pages | 推送 `main` 后自动检查、构建、发布 |
+| 类别     | 技术 / 工具及版本                      | 用途                               |
+| -------- | -------------------------------------- | ---------------------------------- |
+| 框架     | Vue 3.5（`<script setup>` 组合式 API） | 组件化界面                         |
+| 构建     | Vite 7                                 | 本地开发服务器与生产构建           |
+| 路由     | Vue Router 4（Hash 模式）              | 页面导航、登录守卫、标题切换       |
+| 状态管理 | Pinia 3                                | 用户、收藏、申请等跨页面状态       |
+| 代码规范 | ESLint 9 + Prettier 3                  | 语法检查与格式统一                 |
+| 测试     | Node.js 内置 `node:test`               | 申请与审核业务规则单元测试         |
+| 部署     | GitHub Actions + GitHub Pages          | 推送 `main` 后自动检查、构建、发布 |
 
 项目没有引入 UI 组件库和 CSS 框架，样式全部基于 `src/styles/tokens.css` 中的设计令牌手写。
 
@@ -145,19 +145,19 @@ docs/           需求、DDL、视觉规范、模块说明、演示脚本与报�
 
 ## 七、路由一览
 
-| 路径 | 页面 | 需要登录 |
-| --- | --- | --- |
-| `/` | 首页 | 否 |
-| `/activities` | 活动广场 | 否 |
-| `/activities/:id` | 活动详情 | 否 |
-| `/activities/:id/edit` | 编辑活动 | 是 |
-| `/activities/:id/applications` | 申请审核 | 是 |
-| `/publish` | 发布活动 | 是 |
-| `/profile` | 个人中心 | 是 |
-| `/applications` | 我的申请 | 是 |
-| `/favorites` | 我的收藏 | 是 |
-| `/login` `/register` | 登录 / 注册 | 否 |
-| `/:pathMatch(.*)*` | 404 | 否 |
+| 路径                           | 页面        | 需要登录 |
+| ------------------------------ | ----------- | -------- |
+| `/`                            | 首页        | 否       |
+| `/activities`                  | 活动广场    | 否       |
+| `/activities/:id`              | 活动详情    | 否       |
+| `/activities/:id/edit`         | 编辑活动    | 是       |
+| `/activities/:id/applications` | 申请审核    | 是       |
+| `/publish`                     | 发布活动    | 是       |
+| `/profile`                     | 个人中心    | 是       |
+| `/applications`                | 我的申请    | 是       |
+| `/favorites`                   | 我的收藏    | 是       |
+| `/login` `/register`           | 登录 / 注册 | 否       |
+| `/:pathMatch(.*)*`             | 404         | 否       |
 
 未登录访问受限页面会自动跳到登录页，并带上 `redirect` 参数，登录后回到原页面。
 
@@ -169,23 +169,23 @@ docs/           需求、DDL、视觉规范、模块说明、演示脚本与报�
 
 所有数据保存在浏览器本地，清除站点数据即可复位。
 
-| `localStorage` 键 | 内容 |
-| --- | --- |
-| `campuslink:user` | 当前登录用户 |
-| `campuslink:favorites` | 收藏的活动 ID 列表 |
-| `campuslink:application-records:v1` | 申请记录 |
-| `campuslink:activity-hidden:v1` | 已下架的活动 ID |
-| `campuslink:activity-removed:v1` | 已删除的活动 ID |
-| `campuslink:mock-fail` | 设为 `1` 时让所有 Mock 请求失败，用于演示错误态 |
-| `campuslink:my-activities` | 用户在本地新发布的活动 |
-| `campuslink:publish-draft` | 发布页尚未提交的草稿 |
-| `campuslink:theme` | 深浅色主题偏好 |
+| `localStorage` 键                   | 内容                                            |
+| ----------------------------------- | ----------------------------------------------- |
+| `campuslink:user`                   | 当前登录用户                                    |
+| `campuslink:favorites`              | 收藏的活动 ID 列表                              |
+| `campuslink:application-records:v1` | 申请记录                                        |
+| `campuslink:activity-hidden:v1`     | 已下架的活动 ID                                 |
+| `campuslink:activity-removed:v1`    | 已删除的活动 ID                                 |
+| `campuslink:mock-fail`              | 设为 `1` 时让所有 Mock 请求失败，用于演示错误态 |
+| `campuslink:my-activities`          | 用户在本地新发布的活动                          |
+| `campuslink:publish-draft`          | 发布页尚未提交的草稿                            |
+| `campuslink:theme`                  | 深浅色主题偏好                                  |
 
 演示「请求失败」状态，在浏览器控制台执行：
 
 ```js
-localStorage.setItem('campuslink:mock-fail', '1')   // 打开
-localStorage.removeItem('campuslink:mock-fail')     // 关闭
+localStorage.setItem('campuslink:mock-fail', '1') // 打开
+localStorage.removeItem('campuslink:mock-fail') // 关闭
 ```
 
 入场动画的会话标记存放在 `sessionStorage['campuslink:entered']`。
@@ -223,12 +223,12 @@ localStorage.removeItem('campuslink:mock-fail')     // 关闭
 
 ## 十二、团队分工
 
-| 成员 | 负责模块 |
-| --- | --- |
+| 成员           | 负责模块                               |
+| -------------- | -------------------------------------- |
 | 蒋姝玥（组长） | 用户系统与应用框架、方案文档、视频录制 |
-| 包涵 | 活动发现与搜索 |
-| 张艺可 | 活动发布与详情 |
-| 葛辰宇 | 申请与审核流程 |
-| 窦铭恩 | 个人中心与收藏 |
+| 包涵           | 活动发现与搜索                         |
+| 张艺可         | 活动发布与详情                         |
+| 葛辰宇         | 申请与审核流程                         |
+| 窦铭恩         | 个人中心与收藏                         |
 
 详细开发计划见 [`docs/DDL.md`](docs/DDL.md)。
